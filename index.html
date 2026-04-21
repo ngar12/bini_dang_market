@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bini-Dang Market</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        
+        /* Navigation */
+        .navbar { background: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: #667eea; }
+        .logo i { margin-right: 0.5rem; }
+        .nav-links { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        .nav-links a { text-decoration: none; color: #333; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; transition: all 0.3s; }
+        .nav-links a:hover { background: #f0f0f0; }
+        .btn-login { background: #667eea; color: white !important; }
+        .btn-login:hover { background: #5a67d8 !important; }
+        .btn-logout { background: #f56565; color: white !important; }
+        
+        /* Container */
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; }
+        
+        /* Hero */
+        .hero { background: white; border-radius: 15px; padding: 3rem; text-align: center; margin-bottom: 2rem; }
+        .hero h1 { font-size: 2.5rem; color: #333; margin-bottom: 1rem; }
+        .hero p { color: #666; margin-bottom: 1.5rem; }
+        
+        /* Boutons */
+        .btn-primary { background: #667eea; color: white; border: none; padding: 0.8rem 2rem; border-radius: 50px; font-size: 1rem; cursor: pointer; transition: transform 0.2s; }
+        .btn-primary:hover { transform: translateY(-2px); }
+        .btn-secondary { background: #48bb78; color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer; }
+        .btn-danger { background: #f56565; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 5px; cursor: pointer; font-size: 0.8rem; }
+        
+        /* Features */
+        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .feature-card { background: white; padding: 2rem; border-radius: 15px; text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.08); cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; }
+        .feature-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+        .feature-card i { font-size: 2.5rem; color: #667eea; margin-bottom: 1rem; }
+        .feature-card h3 { margin-bottom: 0.5rem; color: #333; }
+        .feature-card p { color: #666; font-size: 0.9rem; }
+        
+        /* Products Grid */
+        .products-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+        .products-header h2 { color: white; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+        .product-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: transform 0.3s; }
+        .product-card:hover { transform: translateY(-3px); }
+        .product-image { height: 180px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem; }
+        .product-info { padding: 1rem; }
+        .product-title { font-size: 1.1rem; font-weight: bold; margin-bottom: 0.5rem; }
+        .product-price { font-size: 1.3rem; color: #667eea; font-weight: bold; margin: 0.5rem 0; }
+        .product-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #718096; margin-top: 0.5rem; }
+        .product-category { display: inline-block; background: #e2e8f0; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; }
+        .product-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+        .product-actions button { flex: 1; }
+        
+        /* Filters */
+        .filters-bar { background: white; border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+        .filters-bar input, .filters-bar select { padding: 0.5rem; border: 1px solid #ddd; border-radius: 8px; flex: 1; min-width: 120px; }
+        .filters-bar button { background: #667eea; color: white; border: none; padding: 0.5rem 1.5rem; border-radius: 8px; cursor: pointer; }
+        
+        /* Type badges */
+        .type-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; font-weight: bold; }
+        .type-vente { background: #48bb78; color: white; }
+        .type-achat { background: #4299e1; color: white; }
+        .type-echange { background: #ed8936; color: white; }
+        
+        /* Profile */
+        .profile-container { background: white; border-radius: 15px; overflow: hidden; }
+        .profile-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2rem; text-align: center; color: white; }
+        .profile-avatar { width: 100px; height: 100px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; }
+        .profile-avatar i { font-size: 3rem; color: #667eea; }
+        .profile-content { padding: 2rem; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .info-card { background: #f7fafc; padding: 1rem; border-radius: 10px; }
+        .info-label { font-size: 0.8rem; color: #718096; margin-bottom: 0.5rem; }
+        .profile-actions { display: flex; gap: 1rem; justify-content: center; margin-top: 1rem; flex-wrap: wrap; }
+        
+        /* Modals */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; border-radius: 15px; padding: 2rem; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid #eee; }
+        .close { font-size: 1.5rem; cursor: pointer; color: #999; }
+        .close:hover { color: #f56565; }
+        
+        /* Forms */
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: #333; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #667eea; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .btn-block { width: 100%; margin-top: 1rem; }
+        
+        /* Rating stars */
+        .rating-input { display: flex; gap: 0.5rem; font-size: 2rem; cursor: pointer; justify-content: center; margin: 1rem 0; }
+        .rating-input i { color: #cbd5e0; transition: color 0.2s; }
+        .rating-input i.active, .rating-input i:hover { color: #fbbf24; }
+        .rating-display { color: #fbbf24; font-size: 1.2rem; }
+        
+        /* Alerts */
+        .alert { position: fixed; top: 20px; right: 20px; padding: 1rem 1.5rem; border-radius: 8px; color: white; z-index: 1100; animation: slideIn 0.3s ease; }
+        .alert-success { background: #48bb78; }
+        .alert-error { background: #f56565; }
+        .alert-info { background: #4299e1; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        .welcome-banner { background: #48bb78; color: white; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; text-align: center; }
+        .empty-state { text-align: center; padding: 3rem; color: #718096; }
+        .text-center { text-align: center; }
+        hr { margin: 1rem 0; border: none; border-top: 1px solid #eee; }
+        
+        @media (max-width: 768px) { .navbar { flex-direction: column; gap: 1rem; } .hero h1 { font-size: 1.8rem; } .form-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><i class="fas fa-store"></i><span>Bini-Dang Market</span></div>
+        <div class="nav-links">
+            <a onclick="showPage('home')">🏠 Accueil</a>
+            <a onclick="showPage('products')">📦 Annonces</a>
+            <a id="navProfile" style="display:none;" onclick="showPage('profile')">👤 Mon Profil</a>
+            <a id="navMyAds" style="display:none;" onclick="showPage('myads')">📋 Mes Annonces</a>
+            <a id="loginBtn" onclick="showModal('loginModal')" class="btn-login">🔐 Connexion</a>
+            <a id="registerBtn" onclick="showModal('registerModal')" class="btn-login">📝 Inscription</a>
+            <a id="logoutBtn" onclick="logout()" style="display:none;" class="btn-logout">🚪 Déconnexion</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Page Accueil -->
+        <div id="homePage">
+            <div class="hero">
+                <h1>Bienvenue sur Bini-Dang Market</h1>
+                <p>La plateforme d'échanges entre étudiants et résidents de Bini-Dang</p>
+                <button class="btn-primary" onclick="showPage('products')">Découvrir les annonces</button>
+            </div>
+            
+            <div class="features">
+                <div class="feature-card" onclick="redirectToType('vente')">
+                    <i class="fas fa-tag"></i>
+                    <h3>Vendez</h3>
+                    <p>Publiez vos annonces gratuitement</p>
+                </div>
+                <div class="feature-card" onclick="redirectToType('achat')">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h3>Achetez</h3>
+                    <p>Trouvez ce dont vous avez besoin</p>
+                </div>
+                <div class="feature-card" onclick="redirectToType('echange')">
+                    <i class="fas fa-exchange-alt"></i>
+                    <h3>Échangez</h3>
+                    <p>Proposez des échanges</p>
+                </div>
+                <div class="feature-card" onclick="redirectToReviews()">
+                    <i class="fas fa-star"></i>
+                    <h3>Évaluez</h3>
+                    <p>Construisez votre réputation</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Annonces -->
+        <div id="productsPage" style="display:none;">
+            <div class="products-header">
+                <h2 id="productsTitle">📦 Toutes les annonces</h2>
+                <button class="btn-primary" id="publishBtn" style="display:none;" onclick="showModal('createProductModal')">
+                    <i class="fas fa-plus"></i> Publier une annonce
+                </button>
+            </div>
+            
+            <div class="filters-bar">
+                <input type="text" id="searchInput" placeholder="Rechercher...">
+                <select id="categoryFilter">
+                    <option value="">Toutes catégories</option>
+                    <option value="electronique">📱 Électronique</option>
+                    <option value="vetements">👕 Vêtements</option>
+                    <option value="livres">📚 Livres</option>
+                    <option value="services">🔧 Services</option>
+                    <option value="alimentation">🍎 Alimentation</option>
+                    <option value="immobilier">🏠 Immobilier</option>
+                    <option value="vehicules">🚗 Véhicules</option>
+                    <option value="autres">🎁 Autres</option>
+                </select>
+                <select id="typeFilter">
+                    <option value="">Tous types</option>
+                    <option value="vente">💰 Vente</option>
+                    <option value="achat">🛒 Achat</option>
+                    <option value="echange">🔄 Échange</option>
+                </select>
+                <input type="number" id="minPrice" placeholder="Prix min">
+                <input type="number" id="maxPrice" placeholder="Prix max">
+                <button onclick="loadProducts()"><i class="fas fa-search"></i> Filtrer</button>
+            </div>
+            
+            <div id="productsList" class="products-grid"></div>
+        </div>
+
+        <!-- Page Mes Annonces -->
+        <div id="myadsPage" style="display:none;">
+            <div class="products-header">
+                <h2 style="color:white;">📋 Mes annonces</h2>
+                <button class="btn-primary" onclick="showModal('createProductModal')">
+                    <i class="fas fa-plus"></i> Nouvelle annonce
+                </button>
+            </div>
+            <div id="myProductsList" class="products-grid"></div>
+        </div>
+
+        <!-- Page Évaluations -->
+        <div id="reviewsPage" style="display:none;">
+            <div class="products-header">
+                <h2 style="color:white;">⭐ Évaluations des utilisateurs</h2>
+            </div>
+            <div id="reviewsList" class="products-grid"></div>
+        </div>
+
+        <!-- Page Profil -->
+        <div id="profilePage" style="display:none;">
+            <div id="welcomeBanner" class="welcome-banner"></div>
+            <div class="profile-container" id="profileContainer"></div>
+        </div>
+    </div>
+
+    <!-- Modal Connexion -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>🔐 Connexion</h2><span class="close" onclick="closeModal('loginModal')">&times;</span></div>
+            <form id="loginForm">
+                <div class="form-group"><label>Email</label><input type="email" id="loginEmail" required></div>
+                <div class="form-group"><label>Mot de passe</label><input type="password" id="loginPassword" required></div>
+                <button type="submit" class="btn-primary btn-block">Se connecter</button>
+                <hr><p class="text-center">Pas de compte ? <a href="#" onclick="closeModal('loginModal'); showModal('registerModal')">S'inscrire</a></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Inscription -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>📝 Inscription</h2><span class="close" onclick="closeModal('registerModal')">&times;</span></div>
+            <form id="registerForm">
+                <div class="form-group"><label>Nom complet *</label><input type="text" id="registerName" required></div>
+                <div class="form-group"><label>Email *</label><input type="email" id="registerEmail" required></div>
+                <div class="form-group"><label>Téléphone</label><input type="tel" id="registerPhone"></div>
+                <div class="form-group"><label>Localisation</label><input type="text" id="registerLocation"></div>
+                <div class="form-group"><label>Mot de passe * (min 6)</label><input type="password" id="registerPassword" required></div>
+                <div class="form-group"><label>Confirmer *</label><input type="password" id="registerConfirmPassword" required></div>
+                <button type="submit" class="btn-primary btn-block">Créer mon compte</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Publication d'annonce -->
+    <div id="createProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>📝 Publier une annonce</h2><span class="close" onclick="closeModal('createProductModal')">&times;</span></div>
+            <form id="createProductForm">
+                <div class="form-group"><label>Titre *</label><input type="text" id="productTitle" required placeholder="Ex: iPhone 12 reconditionné"></div>
+                <div class="form-group"><label>Description *</label><textarea id="productDescription" rows="4" required placeholder="Décrivez votre produit/service..."></textarea></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Prix (FCFA) *</label><input type="number" id="productPrice" required placeholder="0"></div>
+                    <div class="form-group"><label>Type d'annonce *</label>
+                        <select id="productType">
+                            <option value="vente">💰 Vente</option>
+                            <option value="achat">🛒 Achat</option>
+                            <option value="echange">🔄 Échange</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Catégorie *</label>
+                        <select id="productCategory">
+                            <option value="electronique">📱 Électronique</option>
+                            <option value="vetements">👕 Vêtements</option>
+                            <option value="livres">📚 Livres</option>
+                            <option value="services">🔧 Services</option>
+                            <option value="alimentation">🍎 Alimentation</option>
+                            <option value="immobilier">🏠 Immobilier</option>
+                            <option value="vehicules">🚗 Véhicules</option>
+                            <option value="autres">🎁 Autres</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Localisation</label><input type="text" id="productLocation" placeholder="Bini-Dang, Quartier..."></div>
+                </div>
+                <button type="submit" class="btn-primary btn-block">Publier l'annonce</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Évaluation -->
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>⭐ Évaluer un utilisateur</h2><span class="close" onclick="closeModal('reviewModal')">&times;</span></div>
+            <form id="reviewForm">
+                <div class="form-group"><label>Utilisateur à évaluer</label>
+                    <select id="reviewUserId" required>
+                        <option value="">Sélectionnez un utilisateur</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Note</label>
+                    <div class="rating-input">
+                        <i class="far fa-star" data-rating="1"></i>
+                        <i class="far fa-star" data-rating="2"></i>
+                        <i class="far fa-star" data-rating="3"></i>
+                        <i class="far fa-star" data-rating="4"></i>
+                        <i class="far fa-star" data-rating="5"></i>
+                    </div>
+                    <input type="hidden" id="reviewRating" required>
+                </div>
+                <div class="form-group"><label>Commentaire</label><textarea id="reviewComment" rows="3" placeholder="Partagez votre expérience..."></textarea></div>
+                <button type="submit" class="btn-primary btn-block">Envoyer l'évaluation</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Modification Profil -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>✏️ Modifier mon profil</h2><span class="close" onclick="closeModal('editProfileModal')">&times;</span></div>
+            <form id="editProfileForm">
+                <div class="form-group"><label>Nom complet</label><input type="text" id="editName"></div>
+                <div class="form-group"><label>Téléphone</label><input type="tel" id="editPhone"></div>
+                <div class="form-group"><label>Localisation</label><input type="text" id="editLocation"></div>
+                <div class="form-group"><label>Bio</label><textarea id="editBio" rows="3"></textarea></div>
+                <button type="submit" class="btn-primary btn-block">Enregistrer</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script>
+        const API_URL = 'http://localhost/bini-dang-market/php/';
+        let currentUser = null;
+        let currentFilterType = '';
+
+        // ========== REDIRECTIONS DEPUIS LA PAGE D'ACCUEIL ==========
+        
+        function redirectToType(type) {
+            currentFilterType = type;
+            // Afficher la page des annonces
+            showPage('products');
+            // Mettre à jour le titre
+            const titles = {
+                'vente': '💰 Annonces de vente',
+                'achat': '🛒 Annonces d\'achat',
+                'echange': '🔄 Annonces d\'échange'
+            };
+            document.getElementById('productsTitle').innerHTML = titles[type] || '📦 Toutes les annonces';
+            // Appliquer le filtre
+            const typeFilter = document.getElementById('typeFilter');
+            if (typeFilter) {
+                typeFilter.value = type;
+            }
+            // Charger les produits filtrés
+            loadProducts();
+        }
+
+        function redirectToReviews() {
+            showPage('reviews');
+            loadReviews();
+        }
+
+        // ========== CHARGEMENT DES ÉVALUATIONS ==========
+        
+        async function loadReviews() {
+            try {
+                const response = await fetch(API_URL + 'get_reviews.php');
+                const data = await response.json();
+                if (data.success && data.reviews) {
+                    displayReviews(data.reviews);
+                } else {
+                    document.getElementById('reviewsList').innerHTML = '<div class="empty-state">Aucune évaluation pour le moment</div>';
+                }
+            } catch (error) {
+                console.error('Erreur chargement évaluations:', error);
+                document.getElementById('reviewsList').innerHTML = '<div class="empty-state">Erreur de chargement des évaluations</div>';
+            }
+        }
+
+        function displayReviews(reviews) {
+            const container = document.getElementById('reviewsList');
+            if (!reviews.length) {
+                container.innerHTML = '<div class="empty-state">Aucune évaluation pour le moment</div>';
+                return;
+            }
+            
+            container.innerHTML = reviews.map(review => `
+                <div class="product-card">
+                    <div class="product-image"><i class="fas fa-star"></i></div>
+                    <div class="product-info">
+                        <div class="product-title">${escapeHtml(review.from_name)} a évalué ${escapeHtml(review.to_name)}</div>
+                        <div class="rating-display">${'★'.repeat(review.rating)}${'☆'.repeat(5-review.rating)}</div>
+                        <div class="product-meta">${review.comment ? escapeHtml(review.comment) : 'Aucun commentaire'}</div>
+                        <div class="product-meta">📅 ${new Date(review.created_at).toLocaleDateString()}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ========== CHARGEMENT DES PRODUITS ==========
+        
+        async function loadProducts() {
+            const search = document.getElementById('searchInput')?.value || '';
+            const category = document.getElementById('categoryFilter')?.value || '';
+            const type = document.getElementById('typeFilter')?.value || currentFilterType || '';
+            const minPrice = document.getElementById('minPrice')?.value || 0;
+            const maxPrice = document.getElementById('maxPrice')?.value || 0;
+            
+            let url = `${API_URL}get_products.php?`;
+            if (search) url += `search=${encodeURIComponent(search)}&`;
+            if (category) url += `category=${category}&`;
+            if (type) url += `type=${type}&`;
+            if (minPrice) url += `min_price=${minPrice}&`;
+            if (maxPrice) url += `max_price=${maxPrice}&`;
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                if (data.success) {
+                    displayProducts(data.products, 'productsList');
+                }
+            } catch (error) { showAlert('Erreur chargement', 'error'); }
+        }
+
+        async function loadMyProducts() {
+            if (!currentUser) return;
+            try {
+                const response = await fetch(`${API_URL}get_products.php?user_id=${currentUser.id}`);
+                const data = await response.json();
+                if (data.success) {
+                    displayProducts(data.products, 'myProductsList', true);
+                }
+            } catch (error) { showAlert('Erreur', 'error'); }
+        }
+
+        function displayProducts(products, containerId, showDelete = false) {
+            const container = document.getElementById(containerId);
+            if (!products.length) {
+                container.innerHTML = '<div class="empty-state">Aucune annonce pour le moment</div>';
+                return;
+            }
+            
+            container.innerHTML = products.map(product => `
+                <div class="product-card">
+                    <div class="product-image"><i class="fas fa-box-open"></i></div>
+                    <div class="product-info">
+                        <span class="type-badge type-${product.type === 'vente' ? 'vente' : (product.type === 'achat' ? 'achat' : 'echange')}">
+                            ${product.type === 'vente' ? '💰 Vente' : product.type === 'achat' ? '🛒 Achat' : '🔄 Échange'}
+                        </span>
+                        <div class="product-title">${escapeHtml(product.title)}</div>
+                        <div class="product-price">${Number(product.price).toLocaleString()} FCFA</div>
+                        <div class="product-meta">
+                            <span class="product-category">${getCategoryIcon(product.category)} ${getCategoryName(product.category)}</span>
+                            <span>👤 ${product.user_name}</span>
+                        </div>
+                        <div class="product-meta">📍 ${product.location || 'Bini-Dang'}</div>
+                        <div class="product-actions">
+                            <button class="btn-secondary" onclick="contactSeller(${product.seller_id || product.user_id})">💬 Contacter</button>
+                            <button class="btn-secondary" onclick="rateUser(${product.seller_id || product.user_id})">⭐ Évaluer</button>
+                            ${showDelete ? `<button class="btn-danger" onclick="deleteProduct(${product.id})">🗑️ Supprimer</button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ========== ÉVALUATIONS ==========
+        
+        async function rateUser(userId) {
+            if (!currentUser) {
+                showAlert('Connectez-vous pour évaluer', 'error');
+                return;
+            }
+            if (currentUser.id === userId) {
+                showAlert('Vous ne pouvez pas vous évaluer vous-même', 'error');
+                return;
+            }
+            
+            // Charger la liste des utilisateurs
+            try {
+                const response = await fetch(API_URL + 'get_users.php');
+                const data = await response.json();
+                if (data.success && data.users) {
+                    const select = document.getElementById('reviewUserId');
+                    select.innerHTML = '<option value="">Sélectionnez un utilisateur</option>';
+                    data.users.forEach(user => {
+                        if (user.id !== currentUser.id) {
+                            select.innerHTML += `<option value="${user.id}">${escapeHtml(user.name)} (${user.email})</option>`;
+                        }
+                    });
+                    select.value = userId;
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+            
+            // Réinitialiser les étoiles
+            document.getElementById('reviewRating').value = '';
+            document.querySelectorAll('.rating-input i').forEach(star => {
+                star.className = 'far fa-star';
+            });
+            document.getElementById('reviewComment').value = '';
+            
+            showModal('reviewModal');
+        }
+
+        // Configuration des étoiles
+        document.querySelectorAll('.rating-input i').forEach(star => {
+            star.addEventListener('click', function() {
+                const rating = parseInt(this.dataset.rating);
+                document.getElementById('reviewRating').value = rating;
+                const stars = this.parentElement.querySelectorAll('i');
+                stars.forEach((s, index) => {
+                    s.className = index < rating ? 'fas fa-star active' : 'far fa-star';
+                });
+            });
+            
+            star.addEventListener('mouseenter', function() {
+                const rating = parseInt(this.dataset.rating);
+                const stars = this.parentElement.querySelectorAll('i');
+                stars.forEach((s, index) => {
+                    s.className = index < rating ? 'fas fa-star' : 'far fa-star';
+                });
+            });
+            
+            star.addEventListener('mouseleave', function() {
+                const currentRating = parseInt(document.getElementById('reviewRating').value) || 0;
+                const stars = this.parentElement.querySelectorAll('i');
+                stars.forEach((s, index) => {
+                    s.className = index < currentRating ? 'fas fa-star active' : 'far fa-star';
+                });
+            });
+        });
+
+        document.getElementById('reviewForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const rating = parseInt(document.getElementById('reviewRating').value);
+            if (!rating) {
+                showAlert('Veuillez sélectionner une note', 'error');
+                return;
+            }
+            
+            const formData = {
+                to_id: parseInt(document.getElementById('reviewUserId').value),
+                rating: rating,
+                comment: document.getElementById('reviewComment').value
+            };
+            
+            if (!formData.to_id) {
+                showAlert('Veuillez sélectionner un utilisateur', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_URL + 'create_review.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(formData)
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    closeModal('reviewModal');
+                    showAlert('Évaluation envoyée ! Merci !', 'success');
+                    document.getElementById('reviewForm').reset();
+                    document.getElementById('reviewRating').value = '';
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Erreur lors de l\'envoi', 'error');
+            }
+        });
+
+        // ========== PUBLICATION D'ANNONCE ==========
+        
+        document.getElementById('createProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!currentUser) {
+                showAlert('Connectez-vous pour publier', 'error');
+                return;
+            }
+            
+            const formData = {
+                title: document.getElementById('productTitle').value,
+                description: document.getElementById('productDescription').value,
+                price: document.getElementById('productPrice').value,
+                type: document.getElementById('productType').value,
+                category: document.getElementById('productCategory').value,
+                location: document.getElementById('productLocation').value
+            };
+            
+            if (!formData.title || !formData.description || !formData.price) {
+                showAlert('Veuillez remplir tous les champs obligatoires', 'error');
+                return;
+            }
+            
+            const submitBtn = e.target.querySelector('button');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Publication...';
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch(API_URL + 'create_product.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(formData)
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    closeModal('createProductModal');
+                    showAlert('✅ Annonce publiée avec succès !', 'success');
+                    document.getElementById('createProductForm').reset();
+                    loadProducts();
+                    if (currentUser) loadMyProducts();
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Erreur lors de la publication', 'error');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        async function deleteProduct(productId) {
+            if (!confirm('Supprimer cette annonce ?')) return;
+            try {
+                const response = await fetch(API_URL + 'delete_product.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ product_id: productId })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showAlert('Annonce supprimée', 'success');
+                    loadMyProducts();
+                    loadProducts();
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) { showAlert('Erreur', 'error'); }
+        }
+
+        function contactSeller(userId) {
+            if (!currentUser) {
+                showAlert('Connectez-vous pour contacter', 'error');
+                return;
+            }
+            showAlert('Fonctionnalité de messagerie à venir', 'info');
+        }
+
+        // ========== PROFIL ==========
+        
+        async function loadProfile() {
+            if (!currentUser) return;
+            try {
+                const response = await fetch(API_URL + 'get_profile.php', { credentials: 'include' });
+                const data = await response.json();
+                if (data.success && data.user) {
+                    const user = data.user;
+                    document.getElementById('profileContainer').innerHTML = `
+                        <div class="profile-header">
+                            <div class="profile-avatar"><i class="fas fa-user-circle"></i></div>
+                            <div class="profile-name">${escapeHtml(user.name)}</div>
+                            <div class="profile-email">${user.email}</div>
+                        </div>
+                        <div class="profile-content">
+                            <div class="info-grid">
+                                <div class="info-card"><div class="info-label">📱 Téléphone</div><div class="info-value">${user.phone || 'Non renseigné'}</div></div>
+                                <div class="info-card"><div class="info-label">📍 Localisation</div><div class="info-value">${user.location || 'Non renseignée'}</div></div>
+                                <div class="info-card"><div class="info-label">📅 Membre depuis</div><div class="info-value">${new Date(user.created_at).toLocaleDateString()}</div></div>
+                            </div>
+                            ${user.bio ? `<div class="info-card"><div class="info-label">📝 Bio</div><div class="info-value">${escapeHtml(user.bio)}</div></div>` : ''}
+                            <div class="profile-actions">
+                                <button class="btn-secondary" onclick="openEditProfileModal()">✏️ Modifier mon profil</button>
+                                <button class="btn-primary" onclick="showModal('createProductModal')">📝 Publier une annonce</button>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) { showAlert('Erreur chargement profil', 'error'); }
+        }
+
+        async function openEditProfileModal() {
+            try {
+                const response = await fetch(API_URL + 'get_profile.php', { credentials: 'include' });
+                const data = await response.json();
+                if (data.success && data.user) {
+                    document.getElementById('editName').value = data.user.name || '';
+                    document.getElementById('editPhone').value = data.user.phone || '';
+                    document.getElementById('editLocation').value = data.user.location || '';
+                    document.getElementById('editBio').value = data.user.bio || '';
+                    showModal('editProfileModal');
+                }
+            } catch (error) { showAlert('Erreur', 'error'); }
+        }
+
+        document.getElementById('editProfileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = {
+                name: document.getElementById('editName').value,
+                phone: document.getElementById('editPhone').value,
+                location: document.getElementById('editLocation').value,
+                bio: document.getElementById('editBio').value
+            };
+            try {
+                const response = await fetch(API_URL + 'update_profile.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(formData)
+                });
+                const data = await response.json();
+                if (data.success) {
+                    if (currentUser) currentUser.name = formData.name;
+                    updateUI();
+                    closeModal('editProfileModal');
+                    showAlert('Profil mis à jour', 'success');
+                    loadProfile();
+                } else { showAlert(data.message, 'error'); }
+            } catch (error) { showAlert('Erreur', 'error'); }
+        });
+
+        // ========== AUTHENTIFICATION ==========
+        
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = message;
+            document.body.appendChild(alertDiv);
+            setTimeout(() => alertDiv.remove(), 4000);
+        }
+
+        function showPage(pageName) {
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('productsPage').style.display = 'none';
+            document.getElementById('profilePage').style.display = 'none';
+            document.getElementById('myadsPage').style.display = 'none';
+            document.getElementById('reviewsPage').style.display = 'none';
+            
+            if (pageName === 'home') document.getElementById('homePage').style.display = 'block';
+            if (pageName === 'products') {
+                document.getElementById('productsPage').style.display = 'block';
+                if (!currentFilterType) {
+                    document.getElementById('productsTitle').innerHTML = '📦 Toutes les annonces';
+                }
+                loadProducts();
+            }
+            if (pageName === 'profile' && currentUser) {
+                document.getElementById('profilePage').style.display = 'block';
+                loadProfile();
+            }
+            if (pageName === 'myads' && currentUser) {
+                document.getElementById('myadsPage').style.display = 'block';
+                loadMyProducts();
+            }
+            if (pageName === 'reviews') {
+                document.getElementById('reviewsPage').style.display = 'block';
+                loadReviews();
+            }
+        }
+
+        function showModal(modalId) { document.getElementById(modalId).style.display = 'flex'; }
+        function closeModal(modalId) { document.getElementById(modalId).style.display = 'none'; }
+
+        function updateUI() {
+            const loginBtn = document.getElementById('loginBtn');
+            const registerBtn = document.getElementById('registerBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const navProfile = document.getElementById('navProfile');
+            const navMyAds = document.getElementById('navMyAds');
+            const publishBtn = document.getElementById('publishBtn');
+            
+            if (currentUser) {
+                loginBtn.style.display = 'none';
+                registerBtn.style.display = 'none';
+                logoutBtn.style.display = 'inline-block';
+                navProfile.style.display = 'inline-block';
+                navMyAds.style.display = 'inline-block';
+                if (publishBtn) publishBtn.style.display = 'inline-block';
+                document.getElementById('welcomeBanner').innerHTML = `✅ Bienvenue ${currentUser.name} !`;
+            } else {
+                loginBtn.style.display = 'inline-block';
+                registerBtn.style.display = 'inline-block';
+                logoutBtn.style.display = 'none';
+                navProfile.style.display = 'none';
+                navMyAds.style.display = 'none';
+                if (publishBtn) publishBtn.style.display = 'none';
+            }
+        }
+
+        async function checkSession() {
+            try {
+                const response = await fetch(API_URL + 'check_session.php', { credentials: 'include' });
+                const data = await response.json();
+                if (data.success && data.user) {
+                    currentUser = data.user;
+                    updateUI();
+                }
+            } catch (error) { console.error('Erreur session:', error); }
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (document.getElementById('registerPassword').value !== document.getElementById('registerConfirmPassword').value) {
+                showAlert('Les mots de passe ne correspondent pas', 'error');
+                return;
+            }
+            const formData = {
+                name: document.getElementById('registerName').value,
+                email: document.getElementById('registerEmail').value,
+                password: document.getElementById('registerPassword').value,
+                phone: document.getElementById('registerPhone').value,
+                location: document.getElementById('registerLocation').value
+            };
+            try {
+                const response = await fetch(API_URL + 'register.php', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+                    body: JSON.stringify(formData)
+                });
+                const data = await response.json();
+                if (data.success) {
+                    currentUser = data.user;
+                    updateUI();
+                    closeModal('registerModal');
+                    showAlert('Inscription réussie !', 'success');
+                    showPage('home');
+                } else { showAlert(data.message, 'error'); }
+            } catch (error) { showAlert('Erreur', 'error'); }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                const response = await fetch(API_URL + 'login.php', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+                    body: JSON.stringify({ email: document.getElementById('loginEmail').value, password: document.getElementById('loginPassword').value })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    currentUser = data.user;
+                    updateUI();
+                    closeModal('loginModal');
+                    showAlert('Connexion réussie !', 'success');
+                    showPage('home');
+                } else { showAlert(data.message, 'error'); }
+            } catch (error) { showAlert('Erreur', 'error'); }
+        });
+
+        async function logout() {
+            await fetch(API_URL + 'logout.php', { method: 'POST', credentials: 'include' });
+            currentUser = null;
+            currentFilterType = '';
+            updateUI();
+            showAlert('Déconnecté', 'success');
+            showPage('home');
+        }
+
+        function getCategoryIcon(category) {
+            const icons = { 'electronique': '📱', 'vetements': '👕', 'livres': '📚', 'services': '🔧', 'alimentation': '🍎', 'immobilier': '🏠', 'vehicules': '🚗', 'autres': '🎁' };
+            return icons[category] || '📦';
+        }
+
+        function getCategoryName(category) {
+            const names = { 'electronique': 'Électronique', 'vetements': 'Vêtements', 'livres': 'Livres', 'services': 'Services', 'alimentation': 'Alimentation', 'immobilier': 'Immobilier', 'vehicules': 'Véhicules', 'autres': 'Autres' };
+            return names[category] || category;
+        }
+
+        function escapeHtml(text) { if (!text) return ''; return text.replace(/[&<>]/g, function(m) { return m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;'; }); }
+
+        document.addEventListener('DOMContentLoaded', () => { checkSession(); showPage('home'); window.onclick = (event) => { if (event.target.classList.contains('modal')) event.target.style.display = 'none'; }; });
+    </script>
+</body>
+</html>

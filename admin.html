@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - Bini-Dang Market</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-store"></i>
+                <h2>Bini-Dang Admin</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" onclick="showAdminPage('dashboard')" class="nav-item active">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Tableau de bord</span>
+                </a>
+                <a href="#" onclick="showAdminPage('users')" class="nav-item">
+                    <i class="fas fa-users"></i>
+                    <span>Utilisateurs</span>
+                    <span id="pendingUsersCount" class="badge"></span>
+                </a>
+                <a href="#" onclick="showAdminPage('products')" class="nav-item">
+                    <i class="fas fa-box"></i>
+                    <span>Annonces</span>
+                    <span id="pendingProductsCount" class="badge"></span>
+                </a>
+                <a href="#" onclick="showAdminPage('reports')" class="nav-item">
+                    <i class="fas fa-flag"></i>
+                    <span>Signalements</span>
+                    <span id="pendingReportsCount" class="badge"></span>
+                </a>
+                <a href="#" onclick="showAdminPage('transactions')" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Transactions</span>
+                </a>
+                <a href="#" onclick="showAdminPage('categories')" class="nav-item">
+                    <i class="fas fa-tags"></i>
+                    <span>Catégories</span>
+                </a>
+                <a href="#" onclick="showAdminPage('settings')" class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Paramètres</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="admin-info">
+                    <i class="fas fa-user-shield"></i>
+                    <span id="adminName">Administrateur</span>
+                </div>
+                <a href="index.html" class="back-to-site">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Retour au site</span>
+                </a>
+                <button onclick="adminLogout()" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Déconnexion</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Header -->
+            <div class="admin-header">
+                <div class="header-title">
+                    <h1 id="pageTitle">Tableau de bord</h1>
+                    <p id="pageSubtitle">Bienvenue sur l'interface d'administration</p>
+                </div>
+                <div class="header-actions">
+                    <div class="notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notificationBadge">0</span>
+                    </div>
+                    <div class="admin-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div id="dashboardPage" class="admin-page active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalUsers">0</h3>
+                            <p>Utilisateurs</p>
+                            <span class="stat-change" id="usersChange">+0%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalProducts">0</h3>
+                            <p>Annonces</p>
+                            <span class="stat-change" id="productsChange">+0%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalTransactions">0</h3>
+                            <p>Transactions</p>
+                            <span class="stat-change" id="transactionsChange">+0%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalVolume">0</h3>
+                            <p>Volume (FCFA)</p>
+                            <span class="stat-change" id="volumeChange">+0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3>Évolution des inscriptions</h3>
+                        <canvas id="usersChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Répartition des annonces</h3>
+                        <canvas id="categoriesChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="recent-activity">
+                    <h3>Activité récente</h3>
+                    <div id="recentActivity" class="activity-list"></div>
+                </div>
+            </div>
+
+            <!-- Users Management Page -->
+            <div id="usersPage" class="admin-page">
+                <div class="page-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchUsers" placeholder="Rechercher un utilisateur..." onkeyup="searchUsers()">
+                    </div>
+                    <div class="filter-actions">
+                        <select id="userRoleFilter" onchange="filterUsers()">
+                            <option value="">Tous les rôles</option>
+                            <option value="user">Utilisateurs</option>
+                            <option value="moderator">Modérateurs</option>
+                            <option value="admin">Administrateurs</option>
+                        </select>
+                        <select id="userStatusFilter" onchange="filterUsers()">
+                            <option value="">Tous les statuts</option>
+                            <option value="active">Actifs</option>
+                            <option value="suspended">Suspendus</option>
+                            <option value="banned">Bannis</option>
+                        </select>
+                        <button class="btn-primary" onclick="showModal('addUserModal')">
+                            <i class="fas fa-user-plus"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Utilisateur</th>
+                                <th>Email</th>
+                                <th>Rôle</th>
+                                <th>Statut</th>
+                                <th>Annonces</th>
+                                <th>Note</th>
+                                <th>Inscrit le</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                </div>
+                <div id="usersPagination" class="pagination"></div>
+            </div>
+
+            <!-- Products Management Page -->
+            <div id="productsPage" class="admin-page">
+                <div class="page-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchProducts" placeholder="Rechercher une annonce..." onkeyup="searchProducts()">
+                    </div>
+                    <div class="filter-actions">
+                        <select id="productStatusFilter" onchange="filterProducts()">
+                            <option value="">Tous les statuts</option>
+                            <option value="active">Actives</option>
+                            <option value="pending">En attente</option>
+                            <option value="sold">Vendues</option>
+                            <option value="rejected">Rejetées</option>
+                        </select>
+                        <select id="productCategoryFilter" onchange="filterProducts()">
+                            <option value="">Toutes catégories</option>
+                            <option value="electronique">Électronique</option>
+                            <option value="vetements">Vêtements</option>
+                            <option value="livres">Livres</option>
+                            <option value="services">Services</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Annonce</th>
+                                <th>Vendeur</th>
+                                <th>Prix</th>
+                                <th>Catégorie</th>
+                                <th>Vues</th>
+                                <th>Statut</th>
+                                <th>Publié le</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody"></tbody>
+                    </table>
+                </div>
+                <div id="productsPagination" class="pagination"></div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="reportsPage" class="admin-page">
+                <div class="page-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchReports" placeholder="Rechercher..." onkeyup="searchReports()">
+                    </div>
+                    <select id="reportStatusFilter" onchange="filterReports()">
+                        <option value="">Tous les statuts</option>
+                        <option value="pending">En attente</option>
+                        <option value="reviewed">En cours</option>
+                        <option value="resolved">Résolus</option>
+                        <option value="dismissed">Rejetés</option>
+                    </select>
+                </div>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Signalé par</th>
+                                <th>Cible</th>
+                                <th>Type</th>
+                                <th>Motif</th>
+                                <th>Statut</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Transactions Page -->
+            <div id="transactionsPage" class="admin-page">
+                <div class="page-actions">
+                    <div class="date-range">
+                        <input type="date" id="startDate" onchange="filterTransactions()">
+                        <span>à</span>
+                        <input type="date" id="endDate" onchange="filterTransactions()">
+                    </div>
+                    <select id="transactionStatusFilter" onchange="filterTransactions()">
+                        <option value="">Tous les statuts</option>
+                        <option value="pending">En attente</option>
+                        <option value="completed">Terminées</option>
+                        <option value="cancelled">Annulées</option>
+                    </select>
+                    <button class="btn-primary" onclick="exportTransactions()">
+                        <i class="fas fa-download"></i> Exporter
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Produit</th>
+                                <th>Acheteur</th>
+                                <th>Vendeur</th>
+                                <th>Montant</th>
+                                <th>Méthode</th>
+                                <th>Statut</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Categories Page -->
+            <div id="categoriesPage" class="admin-page">
+                <div class="page-actions">
+                    <button class="btn-primary" onclick="showModal('addCategoryModal')">
+                        <i class="fas fa-plus"></i> Ajouter une catégorie
+                    </button>
+                </div>
+                <div class="categories-grid" id="categoriesGrid"></div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="settingsPage" class="admin-page">
+                <div class="settings-section">
+                    <h3>Paramètres généraux</h3>
+                    <form id="generalSettingsForm">
+                        <div class="form-group">
+                            <label>Nom du site</label>
+                            <input type="text" id="siteName" value="Bini-Dang Market">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="siteDescription" rows="3">Plateforme d'échanges entre étudiants et résidents de Bini-Dang</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Email de contact</label>
+                            <input type="email" id="contactEmail" value="contact@binidang.com">
+                        </div>
+                        <button type="submit" class="btn-primary">Enregistrer</button>
+                    </form>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Modération</h3>
+                    <form id="moderationSettingsForm">
+                        <div class="form-group checkbox-group">
+                            <label>
+                                <input type="checkbox" id="autoApproveProducts"> Approuver automatiquement les annonces
+                            </label>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label>
+                                <input type="checkbox" id="requirePhoneVerification"> Exiger la vérification téléphone
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre minimum d'annonces avant vérification</label>
+                            <input type="number" id="minProductsBeforeVerify" value="3">
+                        </div>
+                        <button type="submit" class="btn-primary">Enregistrer</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin Modals -->
+    <div id="userDetailModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>Détails de l'utilisateur</h2>
+                <span class="close" onclick="closeModal('userDetailModal')">&times;</span>
+            </div>
+            <div id="userDetailContent"></div>
+        </div>
+    </div>
+
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Ajouter un utilisateur</h2>
+                <span class="close" onclick="closeModal('addUserModal')">&times;</span>
+            </div>
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label>Nom complet</label>
+                    <input type="text" id="addUserName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="addUserEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="addUserPassword" required>
+                </div>
+                <div class="form-group">
+                    <label>Rôle</label>
+                    <select id="addUserRole">
+                        <option value="user">Utilisateur</option>
+                        <option value="moderator">Modérateur</option>
+                        <option value="admin">Administrateur</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary btn-block">Ajouter</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="addCategoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Ajouter une catégorie</h2>
+                <span class="close" onclick="closeModal('addCategoryModal')">&times;</span>
+            </div>
+            <form id="addCategoryForm">
+                <div class="form-group">
+                    <label>Nom de la catégorie</label>
+                    <input type="text" id="categoryName" required>
+                </div>
+                <div class="form-group">
+                    <label>Icône (emoji)</label>
+                    <input type="text" id="categoryIcon" placeholder="📱">
+                </div>
+                <button type="submit" class="btn-primary btn-block">Ajouter</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
